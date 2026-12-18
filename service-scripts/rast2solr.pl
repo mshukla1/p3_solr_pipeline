@@ -998,7 +998,16 @@ sub getMetadataFromGenBankFile {
 	}
 
 	$genome->{strain} = $strain unless $strain=~/^ *(-|missing|na|n\/a|not available|not provided|not determined|nd|unknown) *$/i;
-	
+
+	# Strip segment labels embedded in the strain name by some bunyavirus depositors.
+	# Two patterns observed:
+	#   1. Slash-delimited single-letter token: "isolate/S/country/year" -> "isolate/country/year"
+	#   2. _Seg* suffix: "isolate_SegS" -> "isolate"
+	if ($genome->{strain}) {
+		$genome->{strain} =~ s{/([A-Za-z])(/|$)}{$2}g;
+		$genome->{strain} =~ s/_Seg[A-Za-z0-9]+$//i;
+	}
+
 	$genome->{genome_name} .= " $genome->{strain}" if ($genome->{strain} && (not $genome->{genome_name}=~/$genome->{strain}/i));
 	$genome->{genome_name}=~s/\($genome->{strain}\)/$genome->{strain}/;
 
